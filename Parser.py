@@ -53,4 +53,6 @@ class Parser:
     def arg2(self):
         parts = self.current_command.split()
         return int(parts[2])
-        
+
+    def close(self):
+        self.file.close()
