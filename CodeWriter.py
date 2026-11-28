@@ -7,13 +7,13 @@ class CodeWriter:
     def writeArithmetic(self,command):
         match command:
             case "add":
-                self.file.write("@SP\nAM=M-1\nD=M\nA=A-1\nM=M+D\n")
+                self.file.write("@SP\nAM=M-1\nD=M\nA=A-1\nM=D+M\n")
             case "sub":
                 self.file.write("@SP\nAM=M-1\nD=M\nA=A-1\nM=M-D\n")
             case "and":
-                self.file.write("@SP\nAM=M-1\nD=M\nA=A-1\nM=M&D\n")
+                self.file.write("@SP\nAM=M-1\nD=M\nA=A-1\nM=D&M\n")
             case "or":
-                self.file.write("@SP\nAM=M-1\nD=M\nA=A-1\nM=M|D\n")
+                self.file.write("@SP\nAM=M-1\nD=M\nA=A-1\nM=D|M\n")
             case "neg":
                 self.file.write("@SP\nA=M-1\nM=-M\n")
             case "not":
