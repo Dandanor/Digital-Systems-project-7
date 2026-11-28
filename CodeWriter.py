@@ -28,4 +28,42 @@ class CodeWriter:
                 self.file.write(f"@SP\nAM=M-1\nD=M\nA=A-1\nD=M-D\n@TRUE{self.label_counter}\nD;JGT\n@SP\nA=M-1\nM=0\n@END{self.label_counter}\n0;JMP\n(TRUE{self.label_counter})\n@SP\nA=M-1\nM=-1\n(END{self.label_counter})\n")
                 self.label_counter+=1
     def writePushPop(self,command,segment,index):
-        pass
+        if command == "C_PUSH":
+            match segment:
+                case "constant":
+                    self.file.write(f"@{index}\nD=A\n@SP\nA=M\nM=D\n@SP\nM=M+1\n")
+                case "local" | "argument" | "this" | "that":
+                    match segment: #give each segment the correct asm symbol
+                        case "local": symbol = "LCL"
+                        case "argument": symbol = "ARG"
+                        case "this": symbol = "THIS"
+                        case "that": symbol = "THAT"
+                    self.file.write(f"@{index}\nD=A\n@{symbol}\nA=D+M\nD=M\n@SP\nA=M\nM=D\n@SP\nM=M+1\n")
+                case "static":
+                    name = f"{self.file_name}.{index}"
+                    self.file.write(f"@{name}\nD=M\n@SP\nA=M\nM=D\n@SP\nM=M+1\n")
+                case "temp":
+                    self.file.write(f"@5\nD=A\n@{index}\nA=D+A\nD=M\n@SP\nA=M\nM=D\n@SP\nM=M+1\n")
+                case "pointer":
+                    self.file.write(f"@{index}\nD=A\n@THIS\nA=D+A\nD=M\n@SP\nA=M\nM=D\n@SP\nM=M+1\n")
+        else: #C_POP
+            match segment:
+                case "local" | "argument" | "this" | "that":
+                    match segment: #give each segment the correct asm symbol
+                        case "local": symbol = "LCL"
+                        case "argument": symbol = "ARG"
+                        case "this": symbol = "THIS"
+                        case "that": symbol = "THAT"
+                    self.file.write(f"@{index}\nD=A\n@{symbol}\nD=D+M\n@R13\nM=D\n@SP\nA=M-1\nD=M\n@R13\nA=M\nM=D\n@SP\nM=M-1\n")
+                case "static":
+                    name = f"{self.file_name}.{index}"
+                    self.file.write(f"@SP\nA=M-1\nD=M\n@{name}\nM=D\n@SP\nM=M-1\n")
+                case "temp":
+                    address = 5+index
+                    self.file.write(f"@SP\nA=M-1\nD=M\n@{address}\nM=D\n@SP\nM=M-1\n")
+                case "pointer":
+                    address = 3 + index
+                    self.file.write(f"@SP\nA=M-1\nD=M\n@{address}\nM=D\n@SP\nM=M-1\n")
+
+    def close(self):
+        self.file.close()
